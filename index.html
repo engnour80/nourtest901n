@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام حضور الموظفين — تصميم نور حميد</title>
+
+<!-- 🎨 تصميم Apple 2.3 -->
+<style>
+:root {
+  --blue: #0071e3;
+  --green: #28a745;
+  --red: #dc3545;
+  --light: #f8f9fa;
+  --dark: #1d1d1f;
+  --radius: 14px;
+  --shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+body {
+  font-family: "Cairo", "SF Pro Display", sans-serif;
+  margin: 0;
+  background: #fff;
+  color: var(--dark);
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ✅ رأس الصفحة */
+header {
+  background: #fff;
+  border-bottom: 2px solid #eee;
+  padding: 1rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.4rem;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+#modeToggle {
+  float: left;
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  cursor: pointer;
+  color: #666;
+}
+
+/* ✅ التنقل */
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  background: #f1f1f1;
+  border-bottom: 1px solid #ddd;
+}
+
+nav button {
+  background: none;
+  border: none;
+  padding: 1rem 1.5rem;
+  cursor: pointer;
+  color: var(--blue);
+  font-size: 1rem;
+  transition: 0.3s;
+}
+nav button:hover {
+  background: var(--light);
+  border-radius: var(--radius);
+  transform: translateY(-2px);
+}
+
+/* ✅ الأقسام */
+section {
+  display: none;
+  max-width: 950px;
+  margin: auto;
+  padding: 2rem;
+}
+section.active { display: block; }
+
+h2 { color: var(--blue); margin-bottom: 1rem; }
+
+/* ✅ الأزرار */
+.btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s;
+}
+.btn:hover { transform: scale(1.05); opacity: 0.9; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-green { background: var(--green); color: #fff; }
+.btn-red { background: var(--red); color: #fff; }
+
+/* ✅ الجداول */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+th, td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.95rem;
+}
+th {
+  background: var(--light);
+  font-weight: 600;
+}
+
+/* ✅ إدخالات */
+input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: var(--radius);
+  margin: 5px;
+  font-size: 0.95rem;
+  transition: 0.2s;
+}
+input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 4px rgba(0,113,227,0.3);
+  outline: none;
+}
+
+/* ✅ البطاقات في Dashboard */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+  padding: 1.5rem;
+  transition: 0.3s;
+}
+.card:hover { transform: translateY(-4px); }
+.card .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.card .value { font-size: 1.6rem; font-weight: 600; color: var(--blue); }
+
+/* ✅ Toast */
+#toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: var(--blue);
+  color: white;
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.4s;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+
+/* ✅ الوضع الليلي */
+body.dark { background: #121212; color: #f1f1f1; }
+body.dark header, body.dark nav, body.dark footer { background: #1f1f1f; color: #eee; border-color: #333; }
+body.dark .card { background: #1f1f1f; box-shadow: 0 4px 10px rgba(255,255,255,0.05); }
+body.dark th { background: #2a2a2a; }
+body.dark input { background: #222; color: #eee; border-color: #444; }
+body.dark .btn-blue { background: #0a84ff; }
+
+/* ✅ الإعدادات */
+.settings-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 2rem;
+  max-width: 700px;
+  margin: auto;
+  transition: 0.3s;
+}
+.setting-row { display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f0f0;padding:1rem 0; }
+.setting-row:last-child{border-bottom:none;}
+.setting-row .icon{font-size:1.5rem;margin-left:10px;}
+.setting-row .label{flex:1;color:#333;}
+.setting-row input{width:140px;text-align:center;}
+.setting-actions{text-align:center;margin-top:1.5rem;}
+.setting-actions .btn{margin:0.4rem;}
+body.dark .settings-card{background:#1f1f1f;border-color:#333;}
+body.dark .setting-row{border-color:#333;}
+body.dark .setting-row .label{color:#ddd;}
+
+/* ✅ ذيل الصفحة */
+footer {
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+  color: #6e6e73;
+  border-top: 1px solid #eee;
+  margin-top: 40px;
+}
+
+@media(max-width:700px){
+  input{width:100%;}
+  nav{flex-direction:column;}
+  nav button{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <button id="modeToggle" title="تبديل الوضع">🌙</button>
+  🕒 نظام حضور الموظفين — تصميم <b>نور حميد</b>
+</header>
+
+<nav>
+  <button onclick="showSection('dashboard')">🏠 الرئيسية</button>
+  <button onclick="showSection('attendance')">📅 الحضور</button>
+  <button onclick="showSection('employees')">👩‍💻 الموظفون</button>
+  <button onclick="showSection('report')">📊 التقارير</button>
+  <button onclick="showSection('settings')">⚙️ الإعدادات</button>
+</nav>
+
+<!-- 🏠 Dashboard -->
+<section id="dashboard" class="active">
+  <h2>لوحة التحكم الرئيسية</h2>
+  <div class="cards">
+    <div class="card"><div class="icon">👩‍💻</div><div>عدد الموظفين</div><div id="card-employees" class="value">0</div></div>
+    <div class="card"><div class="icon">🕒</div><div>الحاضرون اليوم</div><div id="card-present" class="value">0</div></div>
+    <div class="card"><div class="icon">⏱️</div><div>المتأخرون</div><div id="card-late" class="value">0</div></div>
+    <div class="card"><div class="icon">📅</div><div>التاريخ</div><div id="card-date" class="value">--/--/----</div></div>
+  </div>
+  <canvas id="attendanceChart" style="max-width:400px;margin:auto;margin-top:2rem;"></canvas>
+</section>
+
+<!-- باقي الأقسام -->
+<section id="attendance">
+  <h2>تسجيل دخول / خروج</h2>
+  <input id="empCode" type="text" placeholder="رمز الموظف" />
+  <button class="btn btn-green" onclick="registerAttendance('دخول')">تسجيل دخول</button>
+  <button class="btn btn-red" onclick="registerAttendance('خروج')">تسجيل خروج</button>
+
+  <table id="attendanceTable">
+    <tr><th>الوقت</th><th>الموظف</th><th>العملية</th></tr>
+  </table>
+</section>
+
+<section id="employees">
+  <h2>إدارة الموظفين</h2>
+  <input id="empName" placeholder="الاسم" />
+  <input id="empDept" placeholder="القسم" />
+  <input id="empJob" placeholder="الوظيفة" />
+  <input id="empPhone" placeholder="الهاتف" />
+  <input id="empCodeManual" placeholder="رمز الموظف (اختياري)" />
+  <button class="btn btn-blue" onclick="addEmployee()">إضافة / تحديث</button>
+
+  <table id="employeeTable">
+    <tr><th>#</th><th>الاسم</th><th>القسم</th><th>الوظيفة</th><th>الرمز</th><th>QR</th><th>تحكم</th></tr>
+  </table>
+  <div id="qrcode"></div>
+</section>
+
+<section id="report">
+  <h2>التقارير</h2>
+  <button class="btn btn-blue" onclick="exportPDF()">📄 تحميل PDF</button>
+  <table id="reportTable">
+    <tr><th>#</th><th>الموظف</th><th>أول دخول</th><th>آخر خروج</th><th>المدة</th><th>التأخير</th></tr>
+  </table>
+</section>
+
+<section id="settings">
+  <div class="settings-card">
+    <h2>⚙️ إعدادات وقت الدوام</h2>
+    <div class="setting-row">
+      <span class="icon">🕘</span>
+      <div class="label"><strong>بداية الدوام</strong><br><small>حدد وقت بدء العمل الرسمي</small></div>
+      <input id="startTime" type="time" />
+    </div>
+    <div class="setting-row">
+      <span class="icon">🕔</span>
+      <div class="label"><strong>نهاية الدوام</strong><br><small>حدد وقت انتهاء العمل</small></div>
+      <input id="endTime" type="time" />
+    </div>
+    <div class="setting-row">
+      <span class="icon">⏱️</span>
+      <div class="label"><strong>دقائق السماح</strong><br><small>عدد الدقائق المسموح بها للتأخير</small></div>
+      <input id="grace" type="number" value="10" min="0" />
+    </div>
+    <div class="setting-actions">
+      <button class="btn btn-blue" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+      <button class="btn btn-red" onclick="confirmClearAll()">🗑️ حذف جميع البيانات</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast"></div>
+<footer>© 2025 — نظام حضور الموظفين | تصميم: <b>نور حميد</b></footer>
+
+<!-- مكتبات -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+    /* =============================
+       🧩 البيانات العامة
+    ============================= */
+    let employees = JSON.parse(localStorage.getItem("employees") || "[]");
+    let attendance = JSON.parse(localStorage.getItem("attendance") || "[]");
+    let settings = JSON.parse(localStorage.getItem("settings") || "{}");
+    let editingIndex = null;
+    
+    /* تخزين البيانات */
+    function saveAll() {
+      localStorage.setItem("employees", JSON.stringify(employees));
+      localStorage.setItem("attendance", JSON.stringify(attendance));
+      localStorage.setItem("settings", JSON.stringify(settings));
+    }
+    
+    /* =============================
+       📄 عرض الأقسام
+    ============================= */
+    function showSection(id) {
+      document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if(id==="employees") renderEmployees();
+      if(id==="attendance") renderAttendance();
+      if(id==="report") renderReport();
+      if(id==="dashboard") updateDashboard();
+    }
+    
+    /* =============================
+       🔔 إشعارات Toast
+    ============================= */
+    function showToast(msg, color="#0071e3") {
+      const t=document.getElementById("toast");
+      t.style.background=color;
+      t.textContent=msg;
+      t.classList.add("show");
+      setTimeout(()=>t.classList.remove("show"),2500);
+    }
+    
+    /* =============================
+       🌙 الوضع الليلي
+    ============================= */
+    document.getElementById("modeToggle").addEventListener("click",()=>{
+      document.body.classList.toggle("dark");
+      const btn=document.getElementById("modeToggle");
+      btn.textContent=document.body.classList.contains("dark")?"☀️":"🌙";
+    });
+    
+    /* =============================
+       👩‍💻 إدارة الموظفين
+    ============================= */
+    function addEmployee(){
+      const name=empName.value.trim();
+      const dept=empDept.value.trim();
+      const job=empJob.value.trim();
+      const phone=empPhone.value.trim();
+      let code=empCodeManual.value.trim();
+    
+      if(!name) return showToast("❌ أدخل اسم الموظف","#dc3545");
+      if(!code) code="EMP-"+Math.random().toString(36).substr(2,6);
+    
+      if(editingIndex!==null){
+        employees[editingIndex]={name,dept,job,phone,code};
+        editingIndex=null;
+        showToast("✅ تم تحديث الموظف");
+      } else {
+        employees.push({name,dept,job,phone,code});
+        showToast(`👤 تمت إضافة ${name} بنجاح`);
+      }
+    
+      empName.value=empDept.value=empJob.value=empPhone.value=empCodeManual.value="";
+      saveAll(); renderEmployees(); updateDashboard();
+    }
+    
+    function renderEmployees(){
+      const t=document.getElementById("employeeTable");
+      t.innerHTML="<tr><th>#</th><th>الاسم</th><th>القسم</th><th>الوظيفة</th><th>الرمز</th><th>QR</th><th>تحكم</th></tr>";
+      employees.forEach((e,i)=>{
+        t.innerHTML+=`
+          <tr>
+            <td>${i+1}</td>
+            <td>${e.name}</td>
+            <td>${e.dept}</td>
+            <td>${e.job}</td>
+            <td>${e.code}</td>
+            <td><button class='btn btn-blue' onclick='generateQR("${e.code}")'>عرض</button></td>
+            <td>
+              <button class='btn btn-green' onclick='editEmployee(${i})'>تعديل</button>
+              <button class='btn btn-red' onclick='deleteEmployee(${i})'>حذف</button>
+            </td>
+          </tr>`;
+      });
+    }
+    
+    function editEmployee(i){
+      const e=employees[i];
+      empName.value=e.name;
+      empDept.value=e.dept;
+      empJob.value=e.job;
+      empPhone.value=e.phone;
+      empCodeManual.value=e.code;
+      editingIndex=i;
+      showToast("✏️ تعديل البيانات...");
+    }
+    
+    function deleteEmployee(i){
+      if(confirm("هل تريد حذف هذا الموظف؟")){
+        showToast(`🗑️ تم حذف ${employees[i].name}`,"#dc3545");
+        employees.splice(i,1);
+        saveAll(); renderEmployees(); updateDashboard();
+      }
+    }
+    
+    /* =============================
+       📱 رمز QR
+    ============================= */
+    function generateQR(code){
+      document.getElementById("qrcode").innerHTML="";
+      new QRCode(document.getElementById("qrcode"),{text:code,width:150,height:150});
+      showToast("✅ تم توليد رمز QR");
+    }
+    
+    /* =============================
+       🕒 تسجيل الحضور
+    ============================= */
+    function registerAttendance(type){
+      const code=empCode.value.trim();
+      const emp=employees.find(e=>e.code===code);
+      if(!emp) return showToast("🚫 الموظف غير موجود","#dc3545");
+    
+      const time=new Date().toISOString();
+      attendance.push({emp:emp.name,type,time});
+      saveAll();
+      renderAttendance();
+      updateDashboard();
+      showToast(`✅ تم تسجيل ${type} للموظف ${emp.name}`);
+    }
+    
+    function renderAttendance(){
+      const t=document.getElementById("attendanceTable");
+      t.innerHTML="<tr><th>الوقت</th><th>الموظف</th><th>العملية</th></tr>";
+      attendance.slice().reverse().forEach(a=>{
+        const d=new Date(a.time).toLocaleString("ar-IQ");
+        t.innerHTML+=`<tr><td>${d}</td><td>${a.emp}</td><td>${a.type}</td></tr>`;
+      });
+    }
+    
+    /* =============================
+       ⚙️ الإعدادات
+    ============================= */
+    function saveSettings(){
+      settings.start=startTime.value;
+      settings.end=endTime.value;
+      settings.grace=grace.value;
+      saveAll();
+      showToast("⚙️ تم حفظ الإعدادات");
+    }
+    
+    /* =============================
+       🧹 حذف الكل
+    ============================= */
+    function confirmClearAll(){
+      if(confirm("⚠️ هل تريد حذف جميع البيانات؟")){
+        employees=[];attendance=[];settings={};
+        saveAll();
+        renderEmployees();renderAttendance();updateDashboard();
+        showToast("🗑️ تم حذف جميع البيانات","#dc3545");
+      }
+    }
+    
+    /* =============================
+       🧮 حساب التقرير
+    ============================= */
+    function renderReport(){
+      const t=document.getElementById("reportTable");
+      t.innerHTML="<tr><th>#</th><th>الموظف</th><th>أول دخول</th><th>آخر خروج</th><th>المدة</th><th>التأخير</th></tr>";
+    
+      employees.forEach((e,i)=>{
+        const logs=attendance.filter(a=>a.emp===e.name);
+        const firstIn=logs.find(a=>a.type==="دخول");
+        const lastOut=[...logs].reverse().find(a=>a.type==="خروج");
+    
+        let duration="-",delay="-";
+        if(firstIn && lastOut){
+          const diff=(new Date(lastOut.time)-new Date(firstIn.time))/60000;
+          duration=Math.round(diff)+" دقيقة";
+        }
+        if(settings.start && firstIn){
+          const [h,m]=settings.start.split(":");
+          const allowed=new Date();allowed.setHours(+h,+m+parseInt(settings.grace||0),0);
+          const inTime=new Date(firstIn.time);
+          const late=(inTime-allowed)/60000;
+          delay=late>0?Math.round(late)+" دقيقة":"0";
+        }
+    
+        t.innerHTML+=`<tr><td>${i+1}</td><td>${e.name}</td><td>${firstIn?new Date(firstIn.time).toLocaleString("ar-IQ"):"-"}</td>
+        <td>${lastOut?new Date(lastOut.time).toLocaleString("ar-IQ"):"-"}</td><td>${duration}</td><td>${delay}</td></tr>`;
+      });
+    }
+    
+    /* =============================
+       📄 توليد PDF
+    ============================= */
+    function exportPDF(){
+      const {jsPDF}=window.jspdf;
+      const doc=new jsPDF({orientation:"p",unit:"pt",format:"a4"});
+      doc.setFont("helvetica","bold");
+      doc.setFontSize(14);
+      doc.text("🕒 نظام حضور الموظفين — تصميم نور حميد",40,50);
+      doc.setFontSize(12);
+      doc.text("التقرير اليومي",40,70);
+    
+      const headers=["#","الموظف","أول دخول","آخر خروج","المدة","التأخير"];
+      const data=[];
+      employees.forEach((e,i)=>{
+        const logs=attendance.filter(a=>a.emp===e.name);
+        const firstIn=logs.find(a=>a.type==="دخول");
+        const lastOut=[...logs].reverse().find(a=>a.type==="خروج");
+    
+        let duration="-",delay="-";
+        if(firstIn && lastOut){
+          const diff=(new Date(lastOut.time)-new Date(firstIn.time))/60000;
+          duration=Math.round(diff)+" دقيقة";
+        }
+        if(settings.start && firstIn){
+          const [h,m]=settings.start.split(":");
+          const allowed=new Date();allowed.setHours(+h,+m+parseInt(settings.grace||0),0);
+          const inTime=new Date(firstIn.time);
+          const late=(inTime-allowed)/60000;
+          delay=late>0?Math.round(late)+" دقيقة":"0";
+        }
+        data.push([i+1,e.name,firstIn?new Date(firstIn.time).toLocaleString("ar-IQ"):"-",lastOut?new Date(lastOut.time).toLocaleString("ar-IQ"):"-",duration,delay]);
+      });
+    
+      const col=[25,120,130,130,80,60];let y=100;
+      doc.setFontSize(11);
+      headers.forEach((h,j)=>doc.text(h,40+col.slice(0,j).reduce((a,b)=>a+b,0),y));
+      y+=15;doc.setFont("helvetica","normal");
+      data.forEach(r=>{r.forEach((c,j)=>doc.text(String(c),40+col.slice(0,j).reduce((a,b)=>a+b,0),y));y+=15;});
+      doc.save("تقرير_الحضور.pdf");
+    }
+    
+    /* =============================
+       🏠 Dashboard + Pie Chart
+    ============================= */
+    let chart;
+    function updateDashboard(){
+      document.getElementById("card-employees").textContent=employees.length;
+      const today=new Date().toISOString().split("T")[0];
+      document.getElementById("card-date").textContent=new Date().toLocaleDateString("ar-IQ");
+    
+      const todayLogs=attendance.filter(a=>a.time.startsWith(today));
+      const present=new Set(todayLogs.filter(a=>a.type==="دخول").map(a=>a.emp));
+      const presentCount=present.size;
+      const absentCount=Math.max(employees.length-presentCount,0);
+      document.getElementById("card-present").textContent=presentCount;
+    
+      let lateCount=0;
+      if(settings.start){
+        const [h,m]=settings.start.split(":");
+        const allowed=new Date();allowed.setHours(+h,+m+parseInt(settings.grace||0),0);
+        todayLogs.forEach(a=>{
+          if(a.type==="دخول" && new Date(a.time)>allowed) lateCount++;
+        });
+      }
+      document.getElementById("card-late").textContent=lateCount;
+    
+      const ctx=document.getElementById("attendanceChart").getContext("2d");
+      if(chart){ chart.data.datasets[0].data=[presentCount,absentCount]; chart.update(); }
+      else{
+        chart=new Chart(ctx,{
+          type:"pie",
+          data:{labels:["حضور","غياب"],datasets:[{data:[presentCount,absentCount],backgroundColor:["#0071e3","#cfd8dc"]}]},
+          options:{plugins:{legend:{display:true,labels:{font:{size:14}}}}}
+        });
+      }
+    }
+    
+    /* =============================
+       🚀 عند التحميل
+    ============================= */
+    renderEmployees();
+    renderAttendance();
+    updateDashboard();
+    </script>
+    </body>
+    </html>
+    
